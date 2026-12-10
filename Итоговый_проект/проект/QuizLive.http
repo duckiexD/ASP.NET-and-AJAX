@@ -1,0 +1,163 @@
+@host = http://localhost:5000
+@token = {{login.response.body.token}}
+@playerToken = {{loginPlayer.response.body.token}}
+
+### ==========================================
+### 1. АУТЕНТИФИКАЦИЯ (JWT)
+### ==========================================
+
+### Логин администратора (получить JWT)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@quizlive.local",
+  "password": "Admin123!"
+}
+
+### Логин обычного игрока (для проверки прав)
+# @name loginPlayer
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "player@quizlive.local",
+  "password": "Player123!"
+}
+
+### Логин ведущего (Host)
+# @name loginHost
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "host@quizlive.local",
+  "password": "Host123!"
+}
+
+### ==========================================
+### 2. ПАКИ ВОПРОСОВ (v1)
+### ==========================================
+
+### Список паков (только публичные + свои; для админа — все)
+GET {{host}}/api/v1/packs
+Authorization: Bearer {{token}}
+
+### Получить пак по ID (публичный, свой или админ)
+GET {{host}}/api/v1/packs/1
+Authorization: Bearer {{token}}
+
+### Создать пак (автор = UserId из токена)
+POST {{host}}/api/v1/packs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Мой новый пак",
+  "category": "Тест",
+  "isPublic": false
+}
+
+### Обновить пак (только автор или админ)
+PUT {{host}}/api/v1/packs/5
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Обновлённое название",
+  "category": "Обновлённая категория",
+  "isPublic": true
+}
+
+### Удалить пак (каскадно удаляются вопросы и ответы)
+DELETE {{host}}/api/v1/packs/5
+Authorization: Bearer {{token}}
+
+### ==========================================
+### 3. КВИЗЫ (v1 и v2)
+### ==========================================
+
+### Список квизов v1 (без TotalQuestions)
+GET {{host}}/api/v1/quizzes
+Authorization: Bearer {{token}}
+
+### Квиз по ID v1
+GET {{host}}/api/v1/quizzes/1
+Authorization: Bearer {{token}}
+
+### Список квизов v2 (с TotalQuestions — отличие от v1)
+GET {{host}}/api/v2/quizzes
+Authorization: Bearer {{token}}
+
+### Квиз по ID v2
+GET {{host}}/api/v2/quizzes/1
+Authorization: Bearer {{token}}
+
+### Создать квиз (только Host/Admin)
+POST {{host}}/api/v1/quizzes
+Authorization: Bearer {{loginHost.response.body.token}}
+Content-Type: application/json
+
+{
+  "title": "Новый квиз через API",
+  "category": "Тест",
+  "packIds": [1, 2]
+}
+
+### Обновить квиз (только владелец/Admin)
+PUT {{host}}/api/v1/quizzes/4
+Authorization: Bearer {{loginHost.response.body.token}}
+Content-Type: application/json
+
+{
+  "title": "Обновлённый квиз",
+  "category": "Тест",
+  "packIds": [1, 3]
+}
+
+### Удалить квиз (каскадно удаляются сессии и ответы)
+DELETE {{host}}/api/v1/quizzes/4
+Authorization: Bearer {{loginHost.response.body.token}}
+
+### ==========================================
+### 4. ПРОВЕРКА БЕЗОПАСНОСТИ (401 / 403)
+### ==========================================
+
+### Запрос без токена → 401 Unauthorized
+GET {{host}}/api/v1/packs
+
+### Запрос с токеном игрока на редактирование чужого пака → 403 Forbidden
+PUT {{host}}/api/v1/packs/1
+Authorization: Bearer {{playerToken}}
+Content-Type: application/json
+
+{
+  "title": "Попытка взлома",
+  "category": "Хак",
+  "isPublic": true
+}
+
+### ==========================================
+### 5. ПРОВЕРКА ВАЛИДАЦИИ (400 Bad Request)
+### ==========================================
+
+### Создать пак с пустым названием (ошибка валидации)
+POST {{host}}/api/v1/packs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "category": "Тест",
+  "isPublic": false
+}
+
+### Логин с неверным паролем → 401 Unauthorized
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@quizlive.local",
+  "password": "WrongPassword123!"
+}

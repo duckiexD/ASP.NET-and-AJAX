@@ -1,0 +1,82 @@
+@page
+@model QuizLive.Pages.AdminModel
+@{
+    ViewData["Title"] = "Админ-панель";
+}
+<div class="page-head">
+    <h1>Админ-панель</h1>
+    <span class="badge badge-admin">Admin</span>
+</div>
+
+<section class="card">
+    <h2>Пользователи и роли <span class="muted">(смена роли — AJAX)</span></h2>
+    <table class="table">
+        <thead>
+        <tr><th>Ник</th><th>E-mail</th><th>Имя</th><th>Роль</th><th></th></tr>
+        </thead>
+        <tbody id="users-table">
+        @foreach (var row in Model.Users)
+        {
+            <tr data-user-id="@row.User.Id">
+                <td><span class="nick nick-@row.User.NicknameColor">@row.User.UserName</span></td>
+                <td>@row.User.Email</td>
+                <td>@row.User.FullName</td>
+                <td class="role-cell"><span class="badge">@string.Join(", ", row.Roles)</span></td>
+                <td>
+                    <select class="input input-sm role-select" data-user-id="@row.User.Id">
+                        @foreach (var role in QuizLive.Data.DbInitializer.Roles)
+                        {
+                            <option value="@role" selected="@(row.Roles.Contains(role))">@role</option>
+                        }
+                    </select>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</section>
+
+<section class="card">
+    <h2>Модерация паков <span class="muted">(удаление — AJAX, каскадно)</span></h2>
+    <table class="table">
+        <thead>
+        <tr><th>Название</th><th>Автор</th><th>Вопросов</th><th>Статус</th><th></th></tr>
+        </thead>
+        <tbody id="packs-table">
+        @foreach (var pack in Model.AllPacks)
+        {
+            <tr data-pack-id="@pack.Id">
+                <td>@pack.Title</td>
+                <td>@pack.Author.UserName</td>
+                <td>@pack.Questions.Count</td>
+                <td>@(pack.IsPublic ? "Публичный" : "Приватный")</td>
+                <td><button type="button" class="btn btn-danger btn-sm admin-delete-pack" data-pack-id="@pack.Id">Удалить</button></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</section>
+
+<section class="card">
+    <h2>Последние игровые сессии</h2>
+    <table class="table">
+        <thead>
+        <tr><th>Комната</th><th>Квиз</th><th>Статус</th><th>Создана</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var s in Model.Sessions)
+        {
+            <tr>
+                <td><code>@s.RoomCode</code></td>
+                <td>@s.Quiz.Title</td>
+                <td>@(s.Status switch { GameStatus.Waiting => "Лобби", GameStatus.Playing => "Идёт", _ => "Завершена" })</td>
+                <td>@s.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</section>
+
+@section Scripts {
+    <script src="~/js/admin.js"></script>
+}

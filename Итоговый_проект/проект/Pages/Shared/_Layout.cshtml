@@ -1,0 +1,72 @@
+@using System.Security.Claims
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var csrf = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var signedIn = User.Identity?.IsAuthenticated ?? false;
+    var nickname = User.Identity?.Name ?? "";
+    var colorClaim = User.FindFirst("nickname_color")?.Value ?? "default";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@csrf" />
+    <title>@(ViewData["Title"] ?? "QuizLive") — QuizLive</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+<header class="topbar">
+    <nav class="nav container">
+        <a class="brand" asp-page="/Index">Quiz<span class="brand-accent">Live</span></a>
+        <div class="nav-links">
+            <a asp-page="/Quizzes/Index">Квизы</a>
+            <a asp-page="/Packs/Index">Паки</a>
+            <a asp-page="/Join" class="nav-join">Играть</a>
+            @if (signedIn && (User.IsInRole("Host") || User.IsInRole("Admin")))
+            {
+                <a asp-page="/Quizzes/Create">Создать квиз</a>
+            }
+            @if (signedIn)
+            {
+                <a asp-page="/Packs/Create">Создать пак</a>
+            }
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-page="/Admin" class="nav-admin">Админ</a>
+            }
+        </div>
+        <div class="nav-user">
+            @if (signedIn)
+            {
+                <a asp-page="/Profile" class="nick nick-@colorClaim" title="Профиль">@nickname</a>
+                <form asp-page="/Account/Logout" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-ghost btn-sm">Выйти</button>
+                </form>
+            }
+            else
+            {
+                <a asp-page="/Account/Login" class="btn btn-ghost btn-sm">Войти</a>
+                <a asp-page="/Account/Register" class="btn btn-primary btn-sm">Регистрация</a>
+            }
+        </div>
+    </nav>
+</header>
+
+<main class="container main-content">
+    @RenderBody()
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <span>QuizLive — платформа интерактивных квизов в реальном времени</span>
+        <span class="footer-tech">Razor Pages · AJAX · REST API · SignalR · EF Core · Identity</span>
+    </div>
+</footer>
+
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+<script src="~/js/site.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

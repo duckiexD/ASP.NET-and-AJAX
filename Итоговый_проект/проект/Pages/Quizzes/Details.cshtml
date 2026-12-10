@@ -1,0 +1,71 @@
+@page "{id:int}"
+@model QuizLive.Pages.Quizzes.DetailsModel
+@{
+    ViewData["Title"] = Model.Quiz.Title;
+    var total = Model.Quiz.QuizPacks.Sum(qp => qp.Pack.Questions.Count);
+}
+<div class="page-head">
+    <h1>@Model.Quiz.Title</h1>
+    <a asp-page="/Quizzes/Index" class="btn btn-ghost">← К каталогу</a>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-error">@err</div>
+}
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+
+<div class="grid grid-2">
+    <section class="card">
+        <h2>О квизе</h2>
+        <p><span class="badge">@Model.Quiz.Category</span></p>
+        <p class="muted">Ведущий: <strong>@Model.Quiz.Host.UserName</strong></p>
+        <p class="muted">Создан: @Model.Quiz.CreatedAt.ToString("dd.MM.yyyy")</p>
+        <p>Паков: <strong>@Model.Quiz.QuizPacks.Count</strong> · Вопросов: <strong>@total</strong></p>
+
+        @if (Model.CanStart)
+        {
+            <form method="post" asp-page-handler="Start" asp-route-id="@Model.Quiz.Id">
+                <button type="submit" class="btn btn-accent btn-lg">Запустить игру</button>
+            </form>
+        }
+        @if (Model.CanEdit)
+        {
+            <div class="btn-row">
+                <a asp-page="/Quizzes/Edit" asp-route-id="@Model.Quiz.Id" class="btn btn-primary">Редактировать</a>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Quiz.Id" class="inline-form"
+                      data-confirm="Удалить квиз вместе со всеми играми?">
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        }
+    </section>
+
+    <section class="card">
+        <h2>Состав (паки)</h2>
+        <ol class="pack-order-list">
+            @foreach (var qp in Model.Quiz.QuizPacks.OrderBy(x => x.OrderIndex))
+            {
+                <li>
+                    <strong>@qp.Pack.Title</strong>
+                    <span class="muted">· @qp.Pack.Questions.Count вопросов · автор @qp.Pack.Author?.UserName</span>
+                </li>
+            }
+        </ol>
+        @if (Model.Quiz.QuizPacks.Count == 0)
+        {
+            <p class="muted">Паки ещё не добавлены.</p>
+        }
+
+        <h3>Последние игры</h3>
+        <ul class="muted">
+            @foreach (var s in Model.RecentSessions)
+            {
+                <li>Комната <code>@s.RoomCode</code> — @(s.Status switch { GameStatus.Waiting => "лобби", GameStatus.Playing => "идёт", _ => "завершена" })</li>
+            }
+        </ul>
+    </section>
+</div>

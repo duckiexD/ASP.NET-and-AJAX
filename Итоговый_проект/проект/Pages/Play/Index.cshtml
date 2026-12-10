@@ -1,0 +1,54 @@
+@page "{roomCode}"
+@model QuizLive.Pages.Play.IndexModel
+@{
+    ViewData["Title"] = "Игра " + Model.RoomCode;
+}
+<div id="game-root" data-room="@Model.RoomCode" data-nickname="@Model.Nickname" data-color="@Model.Color">
+    <div id="connection-banner" class="alert alert-error" hidden>Связь потеряна, переподключение…</div>
+
+    <section id="screen-lobby" class="card game-card">
+        <h1>@Model.QuizTitle</h1>
+        <p class="muted">Комната <code class="room-code">@Model.RoomCode</code></p>
+        <p>Вы в игре как <span class="nick nick-@Model.Color nick-lg">@Model.Nickname</span></p>
+        <h2>Лобби</h2>
+        <div id="lobby-players" class="player-chips"></div>
+        <p class="muted" id="lobby-hint">Ждём, когда ведущий запустит игру…</p>
+    </section>
+
+    <section id="screen-question" class="card game-card" hidden>
+        <div class="question-top">
+            <span id="q-progress" class="badge"></span>
+            <span id="q-points" class="badge"></span>
+            <span id="q-timer" class="timer-num"></span>
+        </div>
+        <div class="timer-bar"><div id="timer-fill" class="timer-fill"></div></div>
+        <h2 id="q-text" class="question-text"></h2>
+        <div id="answers" class="answers-grid answers-grid-play"></div>
+        <p id="answer-status" class="muted"></p>
+    </section>
+
+    <section id="screen-result" class="card game-card" hidden>
+        <h2 id="result-title"></h2>
+        <p id="result-points" class="result-points"></p>
+        <p class="muted">Ждём следующий вопрос…</p>
+    </section>
+
+    <section id="screen-finished" class="card game-card" hidden>
+        <h1>Игра завершена!</h1>
+        <div id="podium" class="podium"></div>
+        <h2>Итоговая таблица</h2>
+        <ol id="final-scores" class="score-list"></ol>
+        <a asp-page="/Index" class="btn btn-primary">На главную</a>
+    </section>
+
+    <section class="card game-card" id="leaderboard-card">
+        <h2>Таблица лидеров <span class="muted">(live)</span></h2>
+        <ol id="leaderboard" class="score-list"></ol>
+        <p class="muted" id="leaderboard-empty">Очки появятся после первых ответов.</p>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/play.js"></script>
+}

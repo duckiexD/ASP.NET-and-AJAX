@@ -1,0 +1,18 @@
+@page
+@model QuizLive.Pages.JoinModel
+@{
+    ViewData["Title"] = "Войти в игру";
+}
+<div class="card auth-card">
+    <h1>Войти в игру</h1>
+    <p class="muted">Введите код комнаты, который показал ведущий.</p>
+    <form method="post">
+        <div asp-validation-summary="All" class="validation-summary"></div>
+        <div class="form-field">
+            <label asp-for="Input.RoomCode"></label>
+            <input asp-for="Input.RoomCode" class="input input-code" placeholder="ABC123" autocomplete="off" autofocus />
+            <span asp-validation-for="Input.RoomCode" class="field-error"></span>
+        </div>
+        <button type="submit" class="btn btn-accent btn-block">Подключиться</button>
+    </form>
+</div>

@@ -1,0 +1,15 @@
+@page
+@model QuizLive.Pages.ErrorModel
+@{
+    ViewData["Title"] = "Ошибка";
+}
+<div class="card auth-card center">
+    <h1 class="error-code">500</h1>
+    <h2>Что-то пошло не так</h2>
+    <p class="muted">Произошла внутренняя ошибка. Попробуйте обновить страницу.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="muted"><code>Request ID: @Model.RequestId</code></p>
+    }
+    <a asp-page="/Index" class="btn btn-primary">На главную</a>
+</div>

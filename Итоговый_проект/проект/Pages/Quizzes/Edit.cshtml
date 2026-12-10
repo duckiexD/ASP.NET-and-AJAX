@@ -1,0 +1,71 @@
+@page "{id:int}"
+@model QuizLive.Pages.Quizzes.EditModel
+@{
+    ViewData["Title"] = "Сборка квиза";
+}
+<div class="page-head">
+    <h1>Квиз: @Model.Quiz.Title</h1>
+    <a asp-page="/Quizzes/Details" asp-route-id="@Model.Quiz.Id" class="btn btn-ghost">← К квизу</a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<div class="grid grid-2">
+    <section class="card">
+        <h2>Настройки</h2>
+        <form method="post">
+            <div asp-validation-summary="All" class="validation-summary"></div>
+            <div class="form-field">
+                <label asp-for="Input.Title"></label>
+                <input asp-for="Input.Title" class="input" />
+                <span asp-validation-for="Input.Title" class="field-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="Input.Category"></label>
+                <input asp-for="Input.Category" class="input" />
+                <span asp-validation-for="Input.Category" class="field-error"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </form>
+    </section>
+
+    <section class="card" id="quiz-assembly" data-quiz-id="@Model.Quiz.Id">
+        <h2>Состав квиза <span class="muted">(AJAX, порядок важен)</span></h2>
+        <ol id="selected-packs" class="pack-order-list">
+            @foreach (var qp in Model.Quiz.QuizPacks.OrderBy(x => x.OrderIndex))
+            {
+                <li data-pack-id="@qp.PackId">
+                    <strong>@qp.Pack.Title</strong> <span class="muted">· @qp.Pack.Questions.Count вопр.</span>
+                    <span class="btn-row">
+                        <button type="button" class="btn btn-sm btn-ghost move-pack" data-pack-id="@qp.PackId" data-direction="up">↑</button>
+                        <button type="button" class="btn btn-sm btn-ghost move-pack" data-pack-id="@qp.PackId" data-direction="down">↓</button>
+                        <button type="button" class="btn btn-sm btn-danger remove-pack" data-pack-id="@qp.PackId">Убрать</button>
+                    </span>
+                </li>
+            }
+        </ol>
+        <p class="muted" id="empty-quiz" @(Model.Quiz.QuizPacks.Count == 0 ? "" : "hidden")>Квиз пуст — добавьте паки из списка ниже.</p>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Доступные паки <span class="muted">(ваши и публичные)</span></h2>
+    <div id="available-packs" class="grid grid-3">
+        @foreach (var pack in Model.AvailablePacks)
+        {
+            <article class="card pack-card-mini" data-pack-id="@pack.Id">
+                <strong>@pack.Title</strong>
+                <p class="muted">@pack.Author.UserName · @pack.Questions.Count вопр. @(pack.IsPublic ? "· публичный" : "· ваш")</p>
+                <button type="button" class="btn btn-sm btn-accent add-pack" data-pack-id="@pack.Id">Добавить в квиз</button>
+            </article>
+        }
+    </div>
+    <p class="muted" id="no-available" @(Model.AvailablePacks.Count == 0 ? "" : "hidden")>Нет доступных паков с вопросами.</p>
+</section>
+
+@section Scripts {
+    <script src="~/js/quizzes-edit.js"></script>
+}

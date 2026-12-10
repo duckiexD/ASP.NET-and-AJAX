@@ -1,0 +1,37 @@
+@page
+@model QuizLive.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+<div class="auth-card card">
+    <h1>Вход</h1>
+    <form method="post">
+        <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+        <div asp-validation-summary="All" class="validation-summary"></div>
+        <div class="form-field">
+            <label asp-for="Input.Email"></label>
+            <input asp-for="Input.Email" class="input" autofocus />
+            <span asp-validation-for="Input.Email" class="field-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Input.Password"></label>
+            <input asp-for="Input.Password" class="input" />
+            <span asp-validation-for="Input.Password" class="field-error"></span>
+        </div>
+        <div class="form-field form-check">
+            <input asp-for="Input.RememberMe" />
+            <label asp-for="Input.RememberMe"></label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Войти</button>
+    </form>
+    <p class="muted">Нет аккаунта? <a asp-page="/Account/Register">Зарегистрироваться</a></p>
+    <div class="demo-accounts">
+        <p class="muted"><strong>Демо-аккаунты</strong> (пароль у всех: <code>Admin123!</code>, <code>Host123!</code>, <code>Author123!</code>, <code>Player123!</code>):</p>
+        <ul class="muted">
+            <li><code>admin@quizlive.local</code> — Admin</li>
+            <li><code>host@quizlive.local</code> — Host</li>
+            <li><code>author@quizlive.local</code> — Author</li>
+            <li><code>player@quizlive.local</code> — Player</li>
+        </ul>
+    </div>
+</div>

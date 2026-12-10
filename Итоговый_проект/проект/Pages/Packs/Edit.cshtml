@@ -1,0 +1,98 @@
+@page "{id:int}"
+@model QuizLive.Pages.Packs.EditModel
+@{
+    ViewData["Title"] = "Редактирование пака";
+}
+<div class="page-head">
+    <h1>Пак: @Model.Pack.Title</h1>
+    <a asp-page="/Packs/Index" class="btn btn-ghost">← К каталогу</a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<div class="grid grid-2">
+    <section class="card">
+        <h2>Настройки пака</h2>
+        <form method="post">
+            <div asp-validation-summary="All" class="validation-summary"></div>
+            <div class="form-field">
+                <label asp-for="Input.Title"></label>
+                <input asp-for="Input.Title" class="input" />
+                <span asp-validation-for="Input.Title" class="field-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="Input.Category"></label>
+                <input asp-for="Input.Category" class="input" />
+                <span asp-validation-for="Input.Category" class="field-error"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </form>
+        <div class="publish-row">
+            <span>Статус: <strong id="pack-status">@(Model.Pack.IsPublic ? "Публичный" : "Приватный")</strong></span>
+            <button type="button" id="toggle-public" class="btn btn-sm @(Model.Pack.IsPublic ? "btn-ghost" : "btn-accent")"
+                    data-pack-id="@Model.Pack.Id" data-can-publish="@Model.CanPublish.ToString().ToLower()">
+                @(Model.Pack.IsPublic ? "Сделать приватным" : "Опубликовать")
+            </button>
+        </div>
+        @if (!Model.CanPublish)
+        {
+            <p class="muted">Публикация доступна ролям Author и Admin.</p>
+        }
+    </section>
+
+    <section class="card">
+        <h2>Добавить вопрос <span class="muted">(AJAX)</span></h2>
+        <form id="add-question-form" data-pack-id="@Model.Pack.Id">
+            <div class="form-field">
+                <label for="q-text">Текст вопроса</label>
+                <input id="q-text" class="input" maxlength="500" required />
+            </div>
+            <div class="form-field">
+                <label for="q-points">Очки за ответ</label>
+                <input id="q-points" class="input" type="number" min="50" max="1000" step="50" value="100" required />
+            </div>
+            <div class="answers-grid">
+                @for (var i = 0; i < 4; i++)
+                {
+                    <div class="answer-input answer-bg-@i">
+                        <input class="input answer-text" placeholder="Вариант @(i + 1)" maxlength="255" required />
+                        <label class="correct-label">
+                            <input type="radio" name="correct-answer" value="@i" @(i == 0 ? "checked" : "") /> правильный
+                        </label>
+                    </div>
+                }
+            </div>
+            <button type="submit" class="btn btn-accent">Добавить вопрос</button>
+        </form>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Вопросы (<span id="questions-count">@Model.Pack.Questions.Count</span>)</h2>
+    <div id="questions-list">
+        @foreach (var q in Model.Pack.Questions.OrderBy(q => q.OrderIndex))
+        {
+            <div class="question-item" data-question-id="@q.Id">
+                <div class="question-head">
+                    <strong>@q.Text</strong>
+                    <span class="badge">@q.Points очков</span>
+                    <button type="button" class="btn btn-danger btn-sm delete-question" data-question-id="@q.Id">Удалить</button>
+                </div>
+                <ul class="answer-list">
+                    @foreach (var a in q.Answers)
+                    {
+                        <li class="@(a.IsCorrect ? "answer-correct" : "")">@a.Text @(a.IsCorrect ? "✓" : "")</li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+    <p class="muted" id="no-questions" @(Model.Pack.Questions.Count == 0 ? "" : "hidden")>В паке пока нет вопросов — добавьте первый.</p>
+</section>
+
+@section Scripts {
+    <script src="~/js/packs-edit.js"></script>
+}

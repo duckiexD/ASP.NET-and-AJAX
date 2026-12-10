@@ -1,0 +1,61 @@
+@page
+@model QuizLive.Pages.ProfileModel
+@{
+    ViewData["Title"] = "Профиль";
+}
+<div class="page-head">
+    <h1>Профиль</h1>
+    <span class="nick nick-@Model.CurrentUser.NicknameColor nick-lg">@Model.CurrentUser.UserName</span>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<div class="grid grid-2">
+    <section class="card">
+        <h2>Данные</h2>
+        <p class="muted">E-mail: @Model.CurrentUser.Email</p>
+        <p class="muted">Роли: <strong>@string.Join(", ", Model.Roles)</strong></p>
+        <form method="post">
+            <div asp-validation-summary="All" class="validation-summary"></div>
+            <div class="form-field">
+                <label asp-for="Input.FullName"></label>
+                <input asp-for="Input.FullName" class="input" />
+                <span asp-validation-for="Input.FullName" class="field-error"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Цвет ника <span class="muted">(AJAX)</span></h2>
+        <p class="muted">Предпросмотр: <span id="nick-preview" class="nick nick-@Model.CurrentUser.NicknameColor nick-lg">@Model.CurrentUser.UserName</span></p>
+        <div class="palette" id="palette">
+            @foreach (var color in QuizLive.Models.NicknamePalette.Allowed)
+            {
+                <button type="button" class="swatch swatch-@color @(color == Model.CurrentUser.NicknameColor ? "swatch-active" : "")"
+                        data-color="@color" title="@color" aria-label="Цвет @color"></button>
+            }
+        </div>
+        @if (!Model.CanCustomize)
+        {
+            <p class="muted">Смена цвета доступна ролям Author и Admin. Игрок получит 403 при попытке.</p>
+        }
+    </section>
+</div>
+
+<section class="card">
+    <h2>Статистика</h2>
+    <div class="stats">
+        <div class="stat"><span class="stat-num">@Model.PackCount</span><span class="stat-label">паков создано</span></div>
+        <div class="stat"><span class="stat-num">@Model.QuizCount</span><span class="stat-label">квизов собрано</span></div>
+        <div class="stat"><span class="stat-num">@Model.GamesPlayed</span><span class="stat-label">игр сыграно</span></div>
+        <div class="stat"><span class="stat-num">@Model.TotalPoints</span><span class="stat-label">очков заработано</span></div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/profile.js"></script>
+}

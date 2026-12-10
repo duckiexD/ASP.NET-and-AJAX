@@ -1,0 +1,55 @@
+@page "{roomCode}"
+@model QuizLive.Pages.Host.IndexModel
+@{
+    ViewData["Title"] = "Ведущий " + Model.RoomCode;
+}
+<div id="game-root" data-room="@Model.RoomCode" data-total="@Model.TotalQuestions">
+    <div id="connection-banner" class="alert alert-error" hidden>Связь потеряна, переподключение…</div>
+
+    <section class="card game-card host-head">
+        <h1>@Model.QuizTitle</h1>
+        <p>Код комнаты: <code class="room-code room-code-lg">@Model.RoomCode</code></p>
+        <p class="muted">Игроки заходят на страницу «Играть» и вводят этот код.</p>
+    </section>
+
+    <section id="screen-lobby" class="card game-card">
+        <h2>Лобби (<span id="player-count">0</span>)</h2>
+        <div id="lobby-players" class="player-chips"></div>
+        <button type="button" id="btn-start" class="btn btn-accent btn-lg">Начать игру</button>
+        <p class="muted">Нужен хотя бы один игрок.</p>
+    </section>
+
+    <section id="screen-question" class="card game-card" hidden>
+        <div class="question-top">
+            <span id="q-progress" class="badge"></span>
+            <span id="q-timer" class="timer-num"></span>
+            <span id="answered-counter" class="badge badge-accent">Ответов: 0</span>
+        </div>
+        <div class="timer-bar"><div id="timer-fill" class="timer-fill"></div></div>
+        <h2 id="q-text" class="question-text"></h2>
+        <div id="answers" class="answers-grid answers-grid-play"></div>
+        <div id="host-controls" class="btn-row" hidden>
+            <button type="button" id="btn-next" class="btn btn-accent btn-lg">Следующий вопрос</button>
+            <button type="button" id="btn-end" class="btn btn-danger">Завершить игру</button>
+        </div>
+    </section>
+
+    <section id="screen-finished" class="card game-card" hidden>
+        <h1>Игра завершена!</h1>
+        <div id="podium" class="podium"></div>
+        <h2>Итоговая таблица</h2>
+        <ol id="final-scores" class="score-list"></ol>
+        <a asp-page="/Quizzes/Index" class="btn btn-primary">К каталогу квизов</a>
+    </section>
+
+    <section class="card game-card">
+        <h2>Таблица лидеров <span class="muted">(live)</span></h2>
+        <ol id="leaderboard" class="score-list"></ol>
+        <p class="muted" id="leaderboard-empty">Очки появятся после первых ответов.</p>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/host.js"></script>
+}

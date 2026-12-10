@@ -1,0 +1,10 @@
+@page
+@{
+    ViewData["Title"] = "Доступ запрещён";
+}
+<div class="card auth-card center">
+    <h1 class="error-code">403</h1>
+    <h2>Доступ запрещён</h2>
+    <p class="muted">У вашей роли нет прав на это действие. Например, редактировать чужой пак может только его автор или администратор.</p>
+    <a asp-page="/Index" class="btn btn-primary">На главную</a>
+</div>

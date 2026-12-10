@@ -1,0 +1,46 @@
+@page
+@model QuizLive.Pages.Packs.IndexModel
+@{
+    ViewData["Title"] = "Каталог паков";
+}
+<div class="page-head">
+    <h1>Паки вопросов</h1>
+    @if (User.Identity?.IsAuthenticated ?? false)
+    {
+        <a asp-page="/Packs/Create" class="btn btn-primary">Создать пак</a>
+    }
+</div>
+
+<form method="get" class="search-form">
+    <input type="text" name="q" value="@Model.Search" class="input" placeholder="Поиск по названию…" />
+    <button type="submit" class="btn btn-ghost">Найти</button>
+</form>
+
+<div class="grid grid-3">
+    @foreach (var pack in Model.Packs)
+    {
+        <article class="card pack-card">
+            <div class="card-badges">
+                <span class="badge">@pack.Category</span>
+                @if (pack.IsPublic)
+                {
+                    <span class="badge badge-public">Публичный</span>
+                }
+                else
+                {
+                    <span class="badge badge-private">Приватный</span>
+                }
+            </div>
+            <h3>@pack.Title</h3>
+            <p class="muted">Автор: @pack.Author.UserName · @pack.Questions.Count вопросов</p>
+            @if (Model.CanEdit.GetValueOrDefault(pack.Id))
+            {
+                <a asp-page="/Packs/Edit" asp-route-id="@pack.Id" class="btn btn-sm btn-primary">Редактировать</a>
+            }
+        </article>
+    }
+</div>
+@if (Model.Packs.Count == 0)
+{
+    <p class="muted">Паки не найдены.</p>
+}
